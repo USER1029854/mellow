@@ -1,0 +1,69 @@
+on: ["push", "pull_request"]
+
+name: tests
+
+jobs:
+  test:
+    name: Build and Test
+    runs-on: ubuntu-latest
+    concurrency:
+      group: test-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      MAINNET_RPC: ${{ secrets.mainnet_rpc }}
+      GOERLI_RPC: ${{ secrets.goerli_rpc }}
+      OPTIMISM_SPECIAL_RPC: ${{ secrets.OPTIMISM_SPECIAL_RPC }}
+    steps:
+      - uses: actions/checkout@v1
+
+      - name: Use Node.js 14.x
+        uses: actions/setup-node@v1
+        with:
+          node-version: 14.x
+
+      - name: Get yarn cache directory path
+        id: yarn-cache-dir-path
+        run: echo "::set-output name=dir::$(yarn cache dir)"
+
+      - name: Yarn cache
+        uses: actions/cache@v2
+        id: yarn-cache
+        with:
+          path: ${{ steps.yarn-cache-dir-path.outputs.dir }}
+          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn-
+
+      - name: Cache Compiler Installations
+        uses: actions/cache@v2
+        with:
+          path: |
+            ~/.solcx
+            ~/.vvm
+            ~/cache
+          key: compiler-cache
+          
+      - name: Install yarn dependencies
+        run: yarn
+
+      - name: Check prettier
+        run: yarn prettier:check
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: nightly
+
+      - name: Run foundry mainnet tests
+        run: forge test --use=0.8.9 --fork-url=${{secrets.MAINNET_RPC}} --no-match-path="forge-test/velo/*.sol"
+        id: test-mainnet
+
+      - name: Run foundry velodrome tests
+        run: forge test --use=0.8.9 --fork-url=${{secrets.OPTIMISM_SPECIAL_RPC}} --match-path="forge-test/velo/*.sol"
+        id: test-velo
+
+      - name: Check size
+        run: forge build --sizes --use 0.8.9
+
+      - name: Count LOC
+        run: find src -name "*.sol" | xargs wc -l

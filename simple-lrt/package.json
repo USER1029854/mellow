@@ -1,0 +1,24 @@
+{
+  "name": "simple-lrt",
+  "license": "BUSL-1.1",
+  "version": "1.0.0",
+  "repository": "https://github.com/mellow-finance/simple-lrt",
+  "scripts": {
+    "prettier": "forge fmt && forge fmt ./scripts/**",
+    "test": "forge test -vvv --fork-url $(grep HOLESKY_RPC .env | cut -d '=' -f2,3,4,5) --fork-block-number 2560000",
+    "test:solvency": "forge test -vv --fork-url $(grep HOLESKY_RPC .env | cut -d '=' -f2,3,4,5) --fork-block-number 2560000 --match-path test/solvency\\**.sol",
+    "test:migrations:mainnet": "forge test -vvv --fork-url $(grep MAINNET_RPC .env | cut -d '=' -f2,3,4,5) --fork-block-number 20760000 --match-test testMigrations",
+    "test:acceptance:mainnet:roeth": "forge test -vvv --fork-url $(grep MAINNET_RPC .env | cut -d '=' -f2,3,4,5) --evm-version cancun --fork-block-number 21692588 --match-test testAcceptanceRoETHMigration",
+    "test:acceptance:migration:holesky": "forge test -vvv --fork-url $(grep HOLESKY_RPC .env | cut -d '=' -f2,3,4,5) --fork-block-number 2560000 --match-test testAcceptanceMigrationOnlyDeployment",
+    "compile": "forge build",
+    "sizes": "forge build --sizes --force",
+    "scc:report": "scc src --sort names --no-cocomo --exclude-dir interfaces --by-file --format wide > scc-report.txt",
+    "coverage": "forge coverage --force --fork-url $(grep HOLESKY_RPC .env | cut -d '=' -f2,3,4,5) --fork-block-number 2560000",
+    "coverage:report": "forge coverage --force --fork-url $(grep HOLESKY_RPC .env | cut -d '=' -f2,3,4,5) --fork-block-number 2560000 --report lcov && genhtml lcov.info -o report --branch-coverage && rm lcov.info",
+    "deploy:mainnet:migration-contracts": "forge script --use 0.8.25 scripts/mainnet/MigrationContracts.s.sol:Deploy --rpc-url $(grep MAINNET_RPC .env | cut -d '=' -f2,3,4,5)  --evm-version cancun --broadcast --slow -vvv --verify --etherscan-api-key $(grep ETHERSCAN_API_KEY .env | cut -d '=' -f2)",
+    "deploy:holesky:migration": "forge script --use 0.8.25 scripts/holesky/HoleskyMigrator.s.sol:Deploy --rpc-url $(grep HOLESKY_RPC .env | cut -d '=' -f2,3,4,5) --broadcast --legacy -vvvv --verify --etherscan-api-key $(grep HOLESKY_API_KEY .env | cut -d '=' -f2)",
+    "deploy:holesky:migration:stage": "forge script --use 0.8.25 scripts/holesky/HoleskyMigrationStage.s.sol:Deploy --rpc-url $(grep HOLESKY_RPC .env | cut -d '=' -f2,3,4,5) --broadcast --legacy -vvvv --verify --etherscan-api-key $(grep HOLESKY_API_KEY .env | cut -d '=' -f2)",
+    "deploy:holesky:migration:commit": "forge script --use 0.8.25 scripts/holesky/HoleskyMigrationCommit.s.sol:Deploy --rpc-url $(grep HOLESKY_RPC .env | cut -d '=' -f2,3,4,5) --broadcast --legacy -vvvv --verify --etherscan-api-key $(grep HOLESKY_API_KEY .env | cut -d '=' -f2)",
+    "deploy:holesky:migration:emulation": "forge script --use 0.8.25 scripts/holesky/HoleskyMigrationEmulation.s.sol:Deploy --rpc-url $(grep HOLESKY_RPC .env | cut -d '=' -f2,3,4,5) --broadcast --legacy -vvvv --verify --etherscan-api-key $(grep HOLESKY_API_KEY .env | cut -d '=' -f2)"
+  }
+}
